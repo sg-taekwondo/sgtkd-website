@@ -9,7 +9,7 @@ import urllib.error
 from datetime import datetime, timezone
 from pathlib import Path
 
-PAGE_ID = "61573521854286"
+PAGE_ID = "582252371637887"
 API_VERSION = os.environ.get("META_GRAPH_API_VERSION", "v27.0")
 TOKEN = os.environ.get("FB_PAGE_ACCESS_TOKEN")
 OUTPUT = Path("data/facebook-posts.json")
