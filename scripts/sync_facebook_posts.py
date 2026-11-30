@@ -5,6 +5,7 @@ import os
 import sys
 import urllib.parse
 import urllib.request
+import urllib.error
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -29,8 +30,25 @@ def main():
         "User-Agent": "SGTKD-Website-News-Sync/1.0",
         "Authorization": f"Bearer {TOKEN}",
     })
-    with urllib.request.urlopen(request, timeout=30) as response:
-        payload = json.loads(response.read().decode("utf-8"))
+    try:
+        with urllib.request.urlopen(request, timeout=30) as response:
+            payload = json.loads(response.read().decode("utf-8"))
+    except urllib.error.HTTPError as exc:
+        # Print Meta's diagnostic response without exposing the access token.
+        try:
+            error_payload = json.loads(exc.read().decode("utf-8"))
+            details = error_payload.get("error", {})
+            print(
+                "Meta Graph API error: "
+                f"type={details.get('type', 'unknown')}; "
+                f"code={details.get('code', 'unknown')}; "
+                f"subcode={details.get('error_subcode', 'none')}; "
+                f"message={details.get('message', 'No message returned')}; "
+                f"fbtrace_id={details.get('fbtrace_id', 'not provided')}"
+            )
+        except (ValueError, UnicodeDecodeError):
+            print(f"Meta Graph API returned HTTP {exc.code}; response body was not valid JSON.")
+        sys.exit(1)
 
     posts = []
     for item in payload.get("data", []):
