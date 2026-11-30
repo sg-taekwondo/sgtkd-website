@@ -53,7 +53,11 @@ if (window.location.pathname.endsWith('/index.html') || window.location.pathname
   function saveChoice(choice) {
     try { localStorage.setItem(CONSENT_KEY, choice); } catch (e) {}
     renderConsentUI();
-    if (choice === 'accepted') loadAnalytics();
+    if (choice === 'accepted') {
+      loadAnalytics();
+    } else if (window.gtag) {
+      window.gtag('consent', 'update', { analytics_storage: 'denied' });
+    }
   }
 
   function renderConsentUI() {
