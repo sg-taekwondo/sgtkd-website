@@ -48,7 +48,31 @@ if (window.location.pathname.endsWith('/index.html') || window.location.pathname
     document.head.appendChild(tag);
     window.gtag('js', new Date());
     window.gtag('config', GA_ID);
+    const currentPage = location.pathname.split('/').pop() || 'index.html';
+    if (currentPage === 'contact.html') {
+      window.gtag('event', 'contact_page_view', { page_location: location.href });
+    }
   }
+
+  // Record useful enquiry actions without collecting form contents or personal details.
+  document.addEventListener('click', event => {
+    if (typeof window.gtag !== 'function') return;
+    const link = event.target.closest('a[href]');
+    if (!link) return;
+    const href = link.getAttribute('href') || '';
+    if (href.startsWith('https://m.me/')) {
+      window.gtag('event', 'facebook_contact_click', { link_url: href, link_text: (link.textContent || '').trim().slice(0, 80) });
+    } else if (href.startsWith('mailto:')) {
+      window.gtag('event', 'email_contact_click', { link_url: href.split('?')[0] });
+    }
+  });
+
+  document.addEventListener('submit', event => {
+    const form = event.target;
+    if (form.matches('form[action*="formsubmit.co"]') && typeof window.gtag === 'function') {
+      window.gtag('event', 'enquiry_form_submit', { form_id: form.id || 'contact-enquiry-form' });
+    }
+  }, true);
 
   function saveChoice(choice) {
     try { localStorage.setItem(CONSENT_KEY, choice); } catch (e) {}
