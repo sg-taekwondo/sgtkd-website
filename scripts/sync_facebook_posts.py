@@ -23,10 +23,12 @@ def main():
         "fields": fields,
         "is_published": "true",
         "limit": "30",
-        "access_token": TOKEN,
     })
     url = f"https://graph.facebook.com/{API_VERSION}/{PAGE_ID}/feed?{params}"
-    request = urllib.request.Request(url, headers={"User-Agent": "SGTKD-Website-News-Sync/1.0"})
+    request = urllib.request.Request(url, headers={
+        "User-Agent": "SGTKD-Website-News-Sync/1.0",
+        "Authorization": f"Bearer {TOKEN}",
+    })
     with urllib.request.urlopen(request, timeout=30) as response:
         payload = json.loads(response.read().decode("utf-8"))
 
